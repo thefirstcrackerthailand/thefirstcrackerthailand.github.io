@@ -6,7 +6,7 @@
 // apiKey, appId: ไม่บังคับ ใส่ไว้เพื่อเปิดปุ่ม "เลือกไฟล์จาก Drive" (Google Picker)
 //           appId = Project number ของ Google Cloud project
 window.OWNER_CONFIG = {
-  clientId: '468257323147-ef8h11mie54qf18ul0rrsfgb30ifojns.apps.googleusercontent.com',
+  clientId: '468257323147-rgk1rfls3tbfp0ie8clceus1rcfvfd2v.apps.googleusercontent.com',
   apiKey: '',
   appId: ''
 };
