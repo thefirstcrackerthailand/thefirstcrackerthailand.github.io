@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MJ POS — แอปควบคุมร้าน</title>
+<meta name="description" content="แอปควบคุมของเจ้าของร้าน MJ POS — ดูยอดขายและรายงานทุกสาขาจากเว็บ">
+<meta name="theme-color" content="#FBF7F0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">☕</span>
+      <div><b>MJ POS</b><span id="sub">แอปควบคุมร้าน</span></div>
+    </div>
+    <div class="top-r" id="top-r" hidden>
+      <span class="status" id="status" role="status"><i></i><span id="status-t">—</span></span>
+      <button type="button" class="btn ghost sm" id="btn-refresh" aria-label="โหลดข้อมูลใหม่">↻ รีเฟรช</button>
+      <button type="button" class="btn ghost sm" id="btn-acct" aria-haspopup="true" aria-expanded="false">บัญชี</button>
+      <div class="menu" id="acct-menu" hidden>
+        <div class="menu-h" id="acct-email"></div>
+        <button type="button" id="btn-switch">เปลี่ยนไฟล์ข้อมูลร้าน</button>
+        <button type="button" id="btn-signout">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- เข้าสู่ระบบ -->
+  <section id="s-login" class="center" hidden>
+    <div class="card hero-card">
+      <div class="big-logo" aria-hidden="true">☕</div>
+      <h1>แอปควบคุมร้าน</h1>
+      <p class="muted">ดูยอดขายและรายงานทุกสาขาจากเว็บ<br>เข้าสู่ระบบด้วย Gmail ของร้าน (บัญชีเดียวกับแอปควบคุมบนมือถือ) ระบบอ่านยอดจาก Google Sheet ของร้านโดยตรง แบบอ่านอย่างเดียว</p>
+      <button type="button" class="btn primary lg" id="btn-signin">เข้าสู่ระบบด้วย Google</button>
+      <p class="err" id="login-err" hidden></p>
+      <button type="button" class="btn link" id="btn-demo">ลองดูด้วยข้อมูลตัวอย่าง</button>
+      <p class="fine">สิทธิ์ที่ขอ: อีเมลบัญชี และไฟล์ที่แอปสร้างใน Drive เท่านั้น · <a href="../privacy.html">นโยบายความเป็นส่วนตัว</a></p>
+    </div>
+  </section>
+
+  <!-- เลือกไฟล์ -->
+  <section id="s-pick" class="center" hidden>
+    <div class="card hero-card">
+      <h2>เลือกไฟล์ข้อมูลร้าน</h2>
+      <div id="pick-body"></div>
+    </div>
+  </section>
+
+  <!-- แอป -->
+  <section id="s-app" hidden>
+    <div class="bar">
+      <nav class="tabs" id="tabs" aria-label="เมนูหลัก">
+        <button type="button" data-tab="overview" aria-current="page">รายงาน</button>
+        <button type="button" data-tab="items">สินค้า</button>
+        <button type="button" data-tab="orders">บิล</button>
+        <button type="button" data-tab="stock">สต็อก</button>
+      </nav>
+      <div class="filters">
+        <div class="seg" id="ranges" role="group" aria-label="ช่วงเวลา"></div>
+        <div class="custom" id="custom" hidden>
+          <label>จาก <input type="date" id="d-from" class="field"></label>
+          <label>ถึง <input type="date" id="d-to" class="field"></label>
+        </div>
+        <label class="brsel">สาขา <select id="branch" class="field"></select></label>
+      </div>
+    </div>
+    <div id="view" aria-live="polite"></div>
+  </section>
+
+  <div id="loading" class="center" hidden><div class="spin" aria-hidden="true"></div><p id="loading-t">กำลังโหลด…</p></div>
+</main>
+
+<div class="tip" id="tip" role="tooltip" hidden></div>
+<dialog id="dlg" class="dlg"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script async defer src="https://accounts.google.com/gsi/client" onload="window.__gsiReady&&window.__gsiReady()"></script>
+</body>
+</html>
