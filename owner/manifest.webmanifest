@@ -1,7 +1,7 @@
 {
-  "name": "Cafe POS — เจ้าของร้าน",
-  "short_name": "ยอดขายร้าน",
-  "description": "ดูยอดขายและรายงานของร้านจากแอป Cafe POS",
+  "name": "MJ POS — แอปควบคุมร้าน",
+  "short_name": "MJ ควบคุม",
+  "description": "ดูยอดขายและรายงานทุกสาขาของร้าน",
   "lang": "th",
   "start_url": "./",
   "scope": "./",

@@ -163,3 +163,41 @@ tr.void td.st{text-decoration:none}
 
 .tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 10px;border-radius:8px;max-width:260px;white-space:pre-line}
 @media print{.top,.bar,.toolbar,.demo-bar{display:none!important}body{background:#fff}.panel,.kpi,.tbl{break-inside:avoid}}
+
+/* ---- รายงานแบบแอป MJ POS ---- */
+.dsub{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:0 0 10px}
+.kpi small{font-size:12px;color:var(--muted)}
+.kpi.main small,.kpi.main .cmp{color:inherit;opacity:.85}
+.kpi.main{grid-column:span 2}
+@media (max-width:760px){.kpi.main{grid-column:1/-1}}
+.cmp{font-size:12px;color:var(--muted)}
+.panel.wide{margin-bottom:12px}
+.chart{width:100%;min-height:220px}
+.chart svg{display:block;font:11px var(--sans);fill:var(--muted)}
+.chart .ax{stroke:var(--line);stroke-width:1}
+.chart .gl{stroke:var(--line);stroke-width:1;stroke-dasharray:2 3}
+.chart .bar{fill:var(--accent);fill-opacity:.5}
+.chart .bar.on{fill-opacity:1}
+.chart .prev{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 4;stroke-linecap:round}
+.chart text.on{fill:var(--ink);font-weight:700}
+.chart .hit{fill:transparent;cursor:pointer;outline:none}
+.chart .hit:focus-visible{fill:var(--accent-soft);fill-opacity:.35}
+.readout{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-height:28px}
+.readout .d{color:var(--muted);font-size:13px}
+.readout b{font:600 20px var(--mono);font-variant-numeric:tabular-nums}
+.leg2{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.leg2 i{display:inline-block;width:12px;height:10px;border-radius:2px}
+.leg2 .lb{background:var(--accent)}
+.leg2 .lp{height:0;width:16px;border-top:2px dashed var(--muted);border-radius:0;margin-left:8px}
+.stk.tall{height:28px;border-radius:8px}
+.stk.tall i{display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-style:normal;font-weight:600}
+.heat{display:grid;gap:3px;align-items:center;font-size:11px;color:var(--muted)}
+.heat button{aspect-ratio:1;min-height:14px;border:0;border-radius:3px;padding:0}
+.heat button.sel{outline:2px solid var(--ink);outline-offset:1px}
+.heatleg{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);justify-content:flex-end}
+.heatleg i{width:14px;height:10px;border-radius:2px;display:inline-block}
+.dlg{border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:20px;max-width:440px;width:calc(100% - 32px)}
+.dlg::backdrop{background:rgba(0,0,0,.35)}
+.dlg h2{margin:0 0 6px;font-size:18px}
+.file:disabled{opacity:.5;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
