@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#faf8f5">
+<title>สั่งเมนูออนไลน์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#faf8f5; --card:#ffffff; --ink:#1c1917; --ink2:#57534e; --mut:#a8a29e; --line:#ece8e3;
+  --chip:#f3f0ec; --accent:#8a5a35; --accent-soft:#f4ebe2; --ok:#2f7d4f; --warn:#b45309; --bad:#b91c1c;
+  --r:18px; --safe:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:110px}
+
+/* header */
+.top{position:sticky;top:0;z-index:20;background:rgba(250,248,245,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hdr{display:flex;align-items:center;gap:12px;padding:14px 18px 10px}
+.logo{width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+.shop{flex:1;min-width:0}
+.shop b{display:block;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop span{font-size:13px;color:var(--ink2)}
+.pill{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap;background:var(--card)}
+.pill.closed{color:var(--bad);border-color:#f3c9c9;background:#fff5f5}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.pill.closed .dot{background:var(--bad)}
+.search{margin:2px 18px 10px;position:relative}
+.search input{width:100%;border:0;background:var(--chip);border-radius:14px;padding:12px 14px 12px 40px;outline:none}
+.search input:focus{box-shadow:0 0 0 2px var(--ink) inset}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 18px 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:500;font-size:15px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* grid */
+.sec{padding:6px 18px 0}
+.sec h2{font-size:17px;margin:14px 2px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;text-align:left;position:relative}
+.card:active{transform:scale(.985)}
+.ph{aspect-ratio:1/1;background:#f6f3ef;display:grid;place-items:center;overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .ini{font-size:34px;font-weight:700;color:#d6cec5}
+.cb{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb .nm{font-weight:600;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.cb .row{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+.price{font-weight:700;font-size:17px}
+.add{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.card.out{opacity:.55}
+.card.out .add{background:var(--mut)}
+.tag{position:absolute;top:10px;left:10px;background:rgba(28,25,23,.85);color:#fff;font-size:12px;font-weight:600;border-radius:8px;padding:3px 8px}
+.qbadge{position:absolute;top:10px;right:10px;background:var(--accent);color:#fff;font-size:12px;font-weight:700;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;padding:0 7px}
+.empty{color:var(--ink2);text-align:center;padding:40px 10px}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 14px calc(12px + var(--safe));background:linear-gradient(transparent,var(--bg) 30%)}
+.bar .in{max-width:532px;margin:0 auto}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--ink);color:#fff;border-radius:16px;padding:15px 18px;font-weight:600;font-size:17px}
+.btn:disabled{background:var(--mut)}
+.btn.ghost{background:var(--chip);color:var(--ink)}
+.btn .cnt{background:#fff;color:var(--ink);border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-size:14px;padding:0 8px}
+.btn .sp{flex:1;text-align:left}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(20,16,12,.42);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;max-width:560px;margin:0 auto;background:var(--card);border-radius:24px 24px 0 0;max-height:92vh;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sh-h{display:flex;align-items:flex-start;gap:12px;padding:20px 20px 8px}
+.sh-h h3{flex:1;margin:0;font-size:21px;line-height:1.3}
+.x{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.sh-b{overflow-y:auto;padding:4px 20px 16px;-webkit-overflow-scrolling:touch}
+.sh-f{padding:12px 20px calc(14px + var(--safe));border-top:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.hero{width:100%;height:210px;border-radius:16px;overflow:hidden;background:#f6f3ef;margin-bottom:6px}
+.hero img{width:100%;height:100%;object-fit:contain}
+.grp{margin-top:16px}
+.grp-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.grp-h b{font-size:16px}
+.grp-h span{font-size:13px;color:var(--mut)}
+.grp-h span.need{color:var(--bad)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1.5px solid var(--line);border-radius:999px;padding:9px 16px;font-size:15px;background:var(--card)}
+.opt small{color:var(--mut);margin-left:4px}
+.opt.on{border-color:var(--ink);background:var(--chip);font-weight:600}
+.lbl{font-size:14px;color:var(--ink2);margin:18px 0 6px;display:block}
+.inp{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;outline:none;background:var(--card)}
+.inp:focus{border-color:var(--ink)}
+.stp{display:flex;align-items:center;gap:6px}
+.stp button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:22px}
+.stp b{min-width:28px;text-align:center;font-size:18px}
+
+/* cart */
+.line{display:flex;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.line .th{width:56px;height:56px;border-radius:12px;overflow:hidden;background:#f6f3ef;flex:none;display:grid;place-items:center}
+.line .th img{width:100%;height:100%;object-fit:cover}
+.line .md{flex:1;min-width:0}
+.line .md b{display:block}
+.line .md small{color:var(--ink2);display:block}
+.line .rt{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mini{display:flex;align-items:center;gap:4px}
+.mini button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center}
+.tot{display:flex;justify-content:space-between;font-weight:700;font-size:18px;padding:14px 0 4px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.note{font-size:13px;color:var(--ink2);margin-top:12px}
+.err{color:var(--bad);font-size:14px;margin-top:10px}
+
+/* status */
+.status{padding:14px 18px}
+.st-card{background:var(--ink);color:#fff;border-radius:22px;padding:20px 20px 22px}
+.st-card small{color:#d6d3d1}
+.st-card h2{margin:4px 0 16px;font-size:26px}
+.steps{display:flex;flex-direction:column;gap:12px}
+.stepi{display:flex;align-items:center;gap:12px;color:#8f8a85;font-size:16px}
+.stepi i{width:28px;height:28px;border-radius:50%;border:1.5px solid #6b6560;display:grid;place-items:center;font-style:normal;font-size:14px;flex:none}
+.stepi.done{color:#e7e5e4}
+.stepi.done i{background:#e7e5e4;color:var(--ink);border-color:#e7e5e4}
+.stepi.cur{color:#fff;font-weight:600}
+.stepi.cur i{border-color:#fff;border-width:2px}
+.st-card.ready{background:var(--ok)}
+.bill{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 18px;margin-top:14px}
+.ord{padding:14px 0;border-bottom:1px dashed var(--line)}
+.ord:last-child{border-bottom:0}
+.ord-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.ord-h b{font-size:16px}
+.badge{font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 9px;margin-left:6px;font-weight:600}
+.ord-s{font-size:13px;color:var(--ink2)}
+.ord-s.READY{color:var(--ok);font-weight:600}
+.ord-s.CANCELLED{color:var(--bad)}
+.ord li{list-style:none;color:var(--ink2);font-size:15px}
+.ord ul{margin:0;padding:0}
+.foot{text-align:center;color:var(--mut);font-size:13px;padding:18px}
+.demo{background:#fff7ed;color:#9a3412;font-size:13px;text-align:center;padding:7px 12px}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.skel{background:linear-gradient(90deg,#f0ece7,#f7f4f0,#f0ece7);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="empty">กำลังโหลดเมนู…</div></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script type="module">
+/* ============ ตั้งค่า / สถานะ ============ */
+const CFG = window.ORDER_CONFIG || {};
+const DEMO = !(CFG.firebase && CFG.firebase.apiKey);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const baht = n => "฿" + (Math.round(n * 100) / 100).toLocaleString("th-TH", {maximumFractionDigits: 2});
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("mjo:" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem("mjo:" + k, JSON.stringify(v)); } catch {} },
+  del(k) { try { localStorage.removeItem("mjo:" + k); } catch {} },
+};
+const S = {
+  shop: null, menu: null, cat: "ทั้งหมด", q: "",
+  cart: store.get("cart", []),
+  bill: store.get("bill", null),          // {id, orders:[ids]}
+  orders: [], view: "menu", imgs: {},
+  me: store.get("me", {name: "", phone: ""}),
+};
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2200); }
+function saveCart() { store.set("cart", S.cart); }
+const STEPS = [["NEW","ส่งออเดอร์แล้ว"],["ACCEPTED","ร้านรับออเดอร์"],["MAKING","กำลังทำ"],["READY","พร้อมรับ"]];
+const STATUS_TH = {NEW:"รอร้านรับออเดอร์",ACCEPTED:"ร้านรับออเดอร์แล้ว",MAKING:"กำลังทำ",READY:"พร้อมรับ",DONE:"รับแล้ว",CANCELLED:"ยกเลิก"};
+
+/* ============ backend: Firebase หรือโหมดทดลอง ============ */
+let api;
+async function firebaseApi() {
+  const V = "10.12.2", B = `https://www.gstatic.com/firebasejs/${V}/`;
+  const [{initializeApp}, A, F] = await Promise.all([
+    import(B + "firebase-app.js"), import(B + "firebase-auth.js"), import(B + "firebase-firestore.js"),
+  ]);
+  const app = initializeApp(CFG.firebase);
+  const auth = A.getAuth(app);
+  const db = F.getFirestore(app);
+  const user = auth.currentUser || (await A.signInAnonymously(auth)).user;
+  const ymd = () => { const d = new Date(Date.now() + 7 * 3600e3); return d.toISOString().slice(0, 10).replace(/-/g, ""); };
+  return {
+    uid: user.uid,
+    onShop(cb) { return F.onSnapshot(F.doc(db, "shop", "main"), s => cb(s.exists() ? s.data() : null), e => cb(null, e)); },
+    async image(pid) {
+      const s = await F.getDoc(F.doc(db, "images", String(pid)));
+      return s.exists() ? s.data().data : null;
+    },
+    async submit(order) {
+      const day = ymd();
+      const cRef = F.doc(db, "counters", day);
+      const oRef = F.doc(F.collection(db, "orders"));
+      const queue = await F.runTransaction(db, async tx => {
+        const c = await tx.get(cRef);
+        const n = (c.exists() ? c.data().n : 0) + 1;
+        if (c.exists()) tx.update(cRef, {n}); else tx.set(cRef, {n});
+        const q = "Q-" + String(n).padStart(4, "0");
+        tx.set(oRef, {...order, uid: user.uid, queue: q, day, status: "NEW", createdAt: F.serverTimestamp()});
+        return q;
+      });
+      return {id: oRef.id, queue};
+    },
+    watchBill(billId, cb) {
+      const q = F.query(F.collection(db, "orders"), F.where("uid", "==", user.uid), F.where("billId", "==", billId));
+      return F.onSnapshot(q, s => cb(s.docs.map(d => ({id: d.id, ...d.data(), createdAt: d.data().createdAt?.toMillis?.() || Date.now()}))),
+        e => { console.warn(e); toast("เชื่อมต่อสถานะไม่ได้ ลองรีเฟรช"); });
+    },
+  };
+}
+
+/* ---- โหมดทดลอง: เมนูตัวอย่าง + จำลองร้านรับออเดอร์ ---- */
+function cupSvg(liq, top, extra = "") {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#f6f3ef"/>
+  <ellipse cx="100" cy="178" rx="52" ry="7" fill="#e6dfd6"/>
+  <path d="M58 52h84l-10 120a8 8 0 0 1-8 7H76a8 8 0 0 1-8-7z" fill="${liq}"/>
+  <path d="M60 52h80l-3 34H63z" fill="${top}" opacity=".9"/>${extra}
+  <path d="M54 46h92v8H54z" fill="#fff" opacity=".85"/><path d="M60 40c10-10 70-10 80 0" stroke="#fff" stroke-width="6" fill="none" opacity=".8"/>
+  <path d="M70 60l6 104" stroke="#fff" stroke-width="5" opacity=".25" stroke-linecap="round"/></svg>`;
+  return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+}
+function demoApi() {
+  const G = [
+    {id: 1, name: "ความหวาน", required: true, multi: false, max: 0, choices: [
+      {id: 11, name: "0% ไม่หวาน", price: 0, def: true}, {id: 12, name: "25% หวานน้อย", price: 0}, {id: 13, name: "50% หวานกลาง", price: 0},
+      {id: 14, name: "100% หวานปกติ", price: 0}, {id: 15, name: "น้ำผึ้ง", price: 20}]},
+    {id: 2, name: "นม", required: true, multi: false, max: 0, choices: [
+      {id: 21, name: "นมวัว", price: 0, def: true}, {id: 22, name: "นมโอ๊ต", price: 15}, {id: 23, name: "นมอัลมอนด์", price: 15}]},
+    {id: 3, name: "เพิ่มเติม", required: false, multi: true, max: 2, choices: [
+      {id: 31, name: "เพิ่มช็อต", price: 15}, {id: 32, name: "แยกน้ำแข็ง", price: 0}, {id: 33, name: "วิปครีม", price: 10}]},
+  ];
+  const P = [
+    ["อเมริกาโน่ (คั่วกลาง)", 65, "อเมริกาโน่", [1, 3], "#3b2418", "#5a3a28"],
+    ["อเมริกาโน่ (คั่วเข้ม)", 65, "อเมริกาโน่", [1, 3], "#24140c", "#3b2418"],
+    ["อเมริกาโน่ส้ม", 80, "อเมริกาโน่", [1], "#3b2418", "#f59e0b"],
+    ["อเมริกาโน่มะพร้าว", 85, "อเมริกาโน่", [1], "#3b2418", "#f5efe4"],
+    ["ลาเต้", 70, "กาแฟนม", [1, 2, 3], "#b98a64", "#e9d7c3"],
+    ["คาปูชิโน่", 70, "กาแฟนม", [1, 2, 3], "#a87a55", "#f3e7da"],
+    ["ดาร์ตี้", 85, "กาแฟนม", [2], "#e9dccd", "#3b2418"],
+    ["มัทฉะลาเต้", 85, "ชา & อื่น ๆ", [1, 2], "#7aa35b", "#e3edd6"],
+    ["ชาไทย", 65, "ชา & อื่น ๆ", [1, 2], "#e08a3c", "#f6dcc1"],
+    ["โกโก้", 70, "ชา & อื่น ๆ", [1, 2], "#5b3a2a", "#8a6048"],
+    ["ครัวซองต์เนยสด", 75, "เบเกอรี่", [], "#e0a458", "#f2c98a"],
+  ];
+  const menu = {
+    categories: ["อเมริกาโน่", "กาแฟนม", "ชา & อื่น ๆ", "เบเกอรี่"], groups: G,
+    products: P.map(([name, price, cat, groups], i) => ({id: i + 1, name, price, cat, groups, img: 1, soldOut: i === 6})),
+  };
+  const imgs = Object.fromEntries(P.map((p, i) => [i + 1, p[2] === "เบเกอรี่"
+    ? "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#f6f3ef"/><ellipse cx="100" cy="150" rx="70" ry="10" fill="#e6dfd6"/><path d="M30 130c10-60 130-60 140 0-20 12-120 12-140 0z" fill="#d9954a"/><path d="M60 128c4-30 76-30 80 0" stroke="#b8732f" stroke-width="5" fill="none"/><path d="M80 126c2-18 38-18 40 0" stroke="#b8732f" stroke-width="5" fill="none"/></svg>`)
+    : cupSvg(p[4], p[5])]));
+  const orders = store.get("demoOrders", []);
+  let n = store.get("demoN", 6), billCb = null;
+  const push = () => { store.set("demoOrders", orders); billCb && billCb.fn(orders.filter(o => o.billId === billCb.id)); };
+  // ร้านจำลอง: รับออเดอร์ → กำลังทำ → พร้อมรับ ทุก ๆ ไม่กี่วินาที
+  setInterval(() => {
+    const flow = {NEW: "ACCEPTED", ACCEPTED: "MAKING", MAKING: "READY"};
+    const o = orders.find(o => flow[o.status] && Date.now() - (o.t || o.createdAt) > 4000);
+    if (o) { o.status = flow[o.status]; o.t = Date.now(); push(); }
+  }, 1500);
+  return {
+    uid: "demo",
+    onShop(cb) { setTimeout(() => cb({name: "MJ Coffee (ตัวอย่าง)", open: true, menu: JSON.stringify(menu)}), 250); },
+    async image(pid) { return imgs[pid] || null; },
+    async submit(order) {
+      n++; store.set("demoN", n);
+      const o = {...order, id: "d" + Date.now(), queue: "Q-" + String(n).padStart(4, "0"), status: "NEW", createdAt: Date.now()};
+      orders.push(o); push(); return {id: o.id, queue: o.queue};
+    },
+    watchBill(id, fn) { billCb = {id, fn}; push(); return () => { billCb = null; }; },
+  };
+}
+
+/* ============ เมนู ============ */
+function productById(id) { return S.menu.products.find(p => p.id === id); }
+function groupById(id) { return S.menu.groups.find(g => g.id === id); }
+async function loadImg(p) {
+  if (!p.img || S.imgs[p.id] !== undefined) return;
+  const key = "img:" + p.id + ":" + p.img;
+  const cached = store.get(key, null);
+  if (cached) { S.imgs[p.id] = cached; return; }
+  S.imgs[p.id] = null;
+  try {
+    const d = await api.image(p.id);
+    S.imgs[p.id] = d;
+    if (d && !DEMO) store.set(key, d);
+    document.querySelectorAll(`[data-img="${p.id}"]`).forEach(el => { if (d) el.innerHTML = `<img src="${d}" alt="">`; });
+  } catch (e) { console.warn(e); }
+}
+function phHtml(p, cls = "ph") {
+  const d = S.imgs[p.id];
+  return `<div class="${cls}" data-img="${p.id}">${d ? `<img src="${d}" alt="" loading="lazy">` : `<span class="ini">${esc(p.name.trim().charAt(0))}</span>`}</div>`;
+}
+function inCart(pid) { return S.cart.filter(l => l.pid === pid).reduce((a, l) => a + l.qty, 0); }
+function cartCount() { return S.cart.reduce((a, l) => a + l.qty, 0); }
+function cartTotal() { return S.cart.reduce((a, l) => a + l.unit * l.qty, 0); }
+
+function renderMenu() {
+  const m = S.menu, open = S.shop.open !== false;
+  const cats = ["ทั้งหมด", ...m.categories.filter(c => m.products.some(p => p.cat === c))];
+  const q = S.q.trim().toLowerCase();
+  let list = m.products.filter(p => (S.cat === "ทั้งหมด" || p.cat === S.cat) && (!q || p.name.toLowerCase().includes(q)));
+  const sections = S.cat === "ทั้งหมด" && !q
+    ? cats.slice(1).map(c => [c, list.filter(p => p.cat === c)]).filter(([, l]) => l.length)
+    : [[q ? `ผลการค้นหา "${S.q}"` : S.cat, list]];
+  const ini = esc((S.shop.name || "ร").trim().charAt(0));
+  const hasBill = S.bill && S.orders.some(o => !["DONE", "CANCELLED"].includes(o.status));
+  $("#app").innerHTML = `
+    ${DEMO ? `<div class="demo">โหมดทดลอง — เมนูตัวอย่าง ออเดอร์ไม่ถูกส่งจริง</div>` : ""}
+    <div class="top">
+      <div class="hdr">
+        <div class="logo">${ini}</div>
+        <div class="shop"><b>${esc(S.shop.name || "ร้านของเรา")}</b><span>${esc(S.shop.note || CFG.tagline || "สั่งล่วงหน้า แล้วมารับที่ร้าน")}</span></div>
+        ${hasBill ? `<button class="pill" data-a="status">ดูออเดอร์</button>` :
+          `<span class="pill ${open ? "" : "closed"}"><span class="dot"></span>${open ? "เปิดรับออเดอร์" : "ปิดรับชั่วคราว"}</span>`}
+      </div>
+      <div class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" placeholder="ค้นหาเมนู" value="${esc(S.q)}" autocomplete="off"></div>
+      <div class="chips">${cats.map(c => `<button class="chip ${c === S.cat ? "on" : ""}" data-a="cat" data-v="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+    </div>
+    ${sections.length ? sections.map(([title, l]) => `<div class="sec">${sections.length > 1 || q ? `<h2>${esc(title)}</h2>` : ""}<div class="grid">${l.map(card).join("")}</div></div>`).join("")
+      : `<div class="empty">ไม่พบเมนู</div>`}
+    <div class="foot">ชำระเงินที่เคาน์เตอร์ตอนรับสินค้า</div>
+    ${cartCount() ? `<div class="bar"><div class="in"><button class="btn" data-a="cart"><span class="cnt">${cartCount()}</span><span class="sp">ดูตะกร้า</span><span>${baht(cartTotal())}</span></button></div></div>` : ""}`;
+  list.forEach(loadImg);
+  const qi = $("#q");
+  qi.oninput = () => { S.q = qi.value; const pos = qi.selectionStart; renderMenu(); const n = $("#q"); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function card(p) {
+  const n = inCart(p.id);
+  return `<button class="card ${p.soldOut ? "out" : ""}" data-a="pick" data-v="${p.id}">
+    ${phHtml(p)}${p.soldOut ? `<span class="tag">หมดชั่วคราว</span>` : ""}${n ? `<span class="qbadge">${n}</span>` : ""}
+    <div class="cb"><div class="nm">${esc(p.name)}</div><div class="row"><span class="price">${baht(p.price)}</span>
+    <span class="add"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6" fill="none"><path d="M12 5v14M5 12h14"/></svg></span></div></div></button>`;
+}
+
+/* ============ แผ่นเลือกตัวเลือก ============ */
+let pick = null;
+function openPick(p, editIdx = -1) {
+  if (p.soldOut) return toast("เมนูนี้หมดชั่วคราว");
+  if (S.shop.open === false) return toast("ร้านปิดรับออเดอร์ชั่วคราว");
+  const prev = editIdx >= 0 ? S.cart[editIdx] : null;
+  const sel = {};
+  (p.groups || []).map(groupById).filter(Boolean).forEach(g => {
+    sel[g.id] = prev ? prev.options.filter(o => o.g === g.id).map(o => o.c)
+      : g.choices.filter(c => c.def).map(c => c.id).slice(0, g.multi ? (g.max || 99) : 1);
+    if (!prev && !g.multi && g.required && !sel[g.id].length && g.choices[0]) sel[g.id] = [g.choices[0].id];
+  });
+  pick = {p, sel, qty: prev ? prev.qty : 1, note: prev ? prev.note : "", editIdx};
+  renderPick(); openSheet();
+}
+function pickUnit() {
+  const {p, sel} = pick;
+  let u = p.price;
+  for (const gid in sel) { const g = groupById(+gid); sel[gid].forEach(cid => { const c = g.choices.find(c => c.id === cid); if (c) u += c.price; }); }
+  return u;
+}
+function missing() {
+  return (pick.p.groups || []).map(groupById).filter(g => g && g.required && !(pick.sel[g.id] || []).length);
+}
+function renderPick() {
+  const {p, sel, qty, note} = pick;
+  const gs = (p.groups || []).map(groupById).filter(Boolean);
+  const miss = missing();
+  $("#sheet").innerHTML = `
+    <div class="sh-h"><h3>${esc(p.name)}<div style="font-size:16px;font-weight:500;color:var(--ink2)">${baht(p.price)}</div></h3><button class="x" data-a="close">✕</button></div>
+    <div class="sh-b">
+      ${S.imgs[p.id] ? `<div class="hero"><img src="${S.imgs[p.id]}" alt=""></div>` : ""}
+      ${gs.map(g => {
+        const rule = g.multi ? (g.max ? `เลือกได้สูงสุด ${g.max}` : "เลือกได้หลายอย่าง") : "เลือก 1";
+        const need = g.required && !(sel[g.id] || []).length;
+        return `<div class="grp"><div class="grp-h"><b>${esc(g.name)}</b><span class="${need ? "need" : ""}">${g.required ? (need ? "ต้องเลือก · " : "") : "ไม่บังคับ · "}${rule}</span></div>
+        <div class="opts">${g.choices.map(c => `<button class="opt ${(sel[g.id] || []).includes(c.id) ? "on" : ""}" data-a="opt" data-g="${g.id}" data-v="${c.id}">${esc(c.name)}${c.price ? `<small>+${baht(c.price)}</small>` : ""}</button>`).join("")}</div></div>`;
+      }).join("")}
+      <label class="lbl">หมายเหตุถึงร้าน</label>
+      <input class="inp" id="pnote" placeholder="เช่น ไม่ใส่หลอด" value="${esc(note)}" maxlength="80">
+    </div>
+    <div class="sh-f">
+      <div class="stp"><button data-a="qty" data-v="-1">−</button><b>${qty}</b><button data-a="qty" data-v="1">+</button></div>
+      <button class="btn" style="flex:1" data-a="addcart" ${miss.length ? "disabled" : ""}>${miss.length ? "เลือก" + esc(miss[0].name) : (pick.editIdx >= 0 ? "บันทึก " : "ใส่ตะกร้า ") + baht(pickUnit() * qty)}</button>
+    </div>`;
+  $("#pnote").oninput = e => pick.note = e.target.value;
+}
+function toggleOpt(gid, cid) {
+  const g = groupById(gid), cur = pick.sel[gid] || [];
+  if (!g.multi) pick.sel[gid] = cur.includes(cid) && !g.required ? [] : [cid];
+  else if (cur.includes(cid)) pick.sel[gid] = cur.filter(x => x !== cid);
+  else if (g.max && cur.length >= g.max) return toast(`เลือกได้สูงสุด ${g.max} อย่าง`);
+  else pick.sel[gid] = [...cur, cid];
+  renderPick();
+}
+function addToCart() {
+  if (missing().length) return;
+  const {p, sel, qty, note} = pick;
+  const options = [];
+  (p.groups || []).map(groupById).filter(Boolean).forEach(g =>
+    g.choices.filter(c => (sel[g.id] || []).includes(c.id)).forEach(c => options.push({g: g.id, gn: g.name, c: c.id, n: c.name, p: c.price})));
+  const line = {pid: p.id, name: p.name, qty, unit: pickUnit(), options, note: note.trim()};
+  if (pick.editIdx >= 0) S.cart[pick.editIdx] = line;
+  else {
+    const key = l => l.pid + "|" + l.options.map(o => o.c).join(",") + "|" + l.note;
+    const same = S.cart.find(l => key(l) === key(line));
+    if (same) same.qty += qty; else S.cart.push(line);
+  }
+  saveCart(); closeSheet();
+  if (pick.editIdx >= 0) openCart(); else { toast(`เพิ่ม ${p.name} แล้ว`); render(); }
+}
+
+/* ============ ตะกร้า + ส่งออเดอร์ ============ */
+let pickup = "asap", sending = false, sendErr = "";
+function openCart() { renderCart(); openSheet(); }
+function slots() {
+  const out = [["asap", "เร็วที่สุด"]], t = new Date();
+  for (const m of [15, 30, 45, 60]) {
+    const d = new Date(t.getTime() + m * 60e3);
+    out.push([d.toTimeString().slice(0, 5), d.toTimeString().slice(0, 5)]);
+  }
+  return out;
+}
+function renderCart() {
+  if (!S.cart.length) { closeSheet(); render(); return; }
+  const me = S.me;
+  $("#sheet").innerHTML = `
+    <div class="sh-h"><h3>ตะกร้าของคุณ${S.bill && S.orders.length ? `<div style="font-size:14px;font-weight:500;color:var(--accent)">สั่งเพิ่มในบิลเดิม</div>` : ""}</h3><button class="x" data-a="close">✕</button></div>
+    <div class="sh-b">
+      ${S.cart.map((l, i) => { const p = productById(l.pid) || {id: l.pid, name: l.name}; return `<div class="line">
+        ${phHtml(p, "th")}
+        <div class="md" data-a="editline" data-v="${i}"><b>${esc(l.name)}</b>${l.options.length ? `<small>${esc(l.options.map(o => o.n).join(", "))}</small>` : ""}${l.note ? `<small>* ${esc(l.note)}</small>` : ""}</div>
+        <div class="rt"><b>${baht(l.unit * l.qty)}</b><div class="mini"><button data-a="lq" data-v="${i}" data-d="-1">−</button><span style="min-width:20px;text-align:center">${l.qty}</span><button data-a="lq" data-v="${i}" data-d="1">+</button></div></div>
+      </div>`; }).join("")}
+      <div class="tot"><span>รวม</span><span>${baht(cartTotal())}</span></div>
+      <label class="lbl">ชื่อสำหรับเรียกรับ</label>
+      <input class="inp" id="cname" placeholder="เช่น คุณนคร" value="${esc(me.name)}" maxlength="30" autocomplete="name">
+      <label class="lbl">เบอร์โทร (ไม่บังคับ)</label>
+      <input class="inp" id="cphone" placeholder="08x-xxx-xxxx" value="${esc(me.phone)}" inputmode="tel" maxlength="12" autocomplete="tel">
+      <label class="lbl">มารับเวลา</label>
+      <div class="seg">${slots().map(([v, t]) => `<button class="opt ${pickup === v ? "on" : ""}" data-a="slot" data-v="${v}">${t}</button>`).join("")}</div>
+      <p class="note">ชำระเงินที่เคาน์เตอร์ตอนมารับ · ร้านจะเริ่มทำทันทีที่รับออเดอร์</p>
+      ${sendErr ? `<div class="err">${esc(sendErr)}</div>` : ""}
+    </div>
+    <div class="sh-f"><button class="btn" data-a="send" ${sending ? "disabled" : ""}>${sending ? "กำลังส่ง…" : "ส่งออเดอร์ · " + baht(cartTotal())}</button></div>`;
+  const keep = () => { S.me = {name: $("#cname").value.trim(), phone: $("#cphone").value.replace(/[^\d]/g, "")}; store.set("me", S.me); };
+  $("#cname").oninput = keep; $("#cphone").oninput = keep;
+}
+async function send() {
+  if (sending) return;
+  if (!S.me.name) { sendErr = "ใส่ชื่อสำหรับเรียกรับก่อนนะ"; renderCart(); $("#cname").focus(); return; }
+  if (S.shop.open === false) { sendErr = "ร้านปิดรับออเดอร์ชั่วคราว"; renderCart(); return; }
+  const bad = S.cart.find(l => { const p = productById(l.pid); return !p || p.soldOut; });
+  if (bad) { sendErr = `${bad.name} หมดแล้ว — ลบออกจากตะกร้าก่อน`; renderCart(); return; }
+  sending = true; sendErr = ""; renderCart();
+  const live = S.bill && S.orders.some(o => !["DONE", "CANCELLED"].includes(o.status));
+  const billId = live ? S.bill.id : "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const order = {
+    billId, name: S.me.name, phone: S.me.phone, pickup, type: "pickup",
+    items: S.cart.map(l => ({pid: l.pid, name: l.name, qty: l.qty, unit: l.unit, options: l.options, note: l.note})),
+    total: cartTotal(), count: cartCount(),
+  };
+  try {
+    const r = await api.submit(order);
+    if (!live) S.bill = {id: billId};
+    store.set("bill", S.bill);
+    S.cart = []; saveCart(); pickup = "asap";
+    closeSheet(); watch(); S.view = "status"; render();
+    toast(`ส่งออเดอร์ ${r.queue} แล้ว`);
+  } catch (e) {
+    console.warn(e); sendErr = "ส่งไม่สำเร็จ ลองอีกครั้ง (" + (e.code || e.message || "error") + ")";
+  } finally { sending = false; if ($("#sheet").classList.contains("on")) renderCart(); }
+}
+
+/* ============ สถานะออเดอร์ ============ */
+let unwatch = null, lastReady = new Set();
+function watch() {
+  unwatch && unwatch();
+  if (!S.bill) return;
+  unwatch = api.watchBill(S.bill.id, list => {
+    S.orders = list.sort((a, b) => a.createdAt - b.createdAt);
+    S.orders.filter(o => o.status === "READY" && !lastReady.has(o.id)).forEach(o => {
+      lastReady.add(o.id); toast(`${o.queue} พร้อมรับแล้ว!`); navigator.vibrate && navigator.vibrate([200, 100, 200]);
+    });
+    if (S.orders.length && S.orders.every(o => ["DONE", "CANCELLED"].includes(o.status)) && S.view !== "status") { S.bill = null; store.del("bill"); }
+    render();
+  });
+}
+function renderStatus() {
+  const os = S.orders;
+  if (!os.length) { $("#app").innerHTML = `<div class="empty">กำลังโหลดออเดอร์…</div>`; return; }
+  const active = os.filter(o => o.status !== "CANCELLED");
+  const last = os[os.length - 1];
+  const rank = s => STEPS.findIndex(x => x[0] === s);
+  // ขั้นที่แสดง = ออเดอร์ที่ช้าสุดในบิล (ยังไม่เสร็จ)
+  const pending = active.filter(o => !["DONE"].includes(o.status));
+  const cur = pending.length ? pending.reduce((a, o) => rank(o.status) < rank(a.status) ? o : a) : last;
+  const allDone = active.length && active.every(o => o.status === "DONE");
+  const r = allDone ? 4 : rank(cur.status);
+  const ready = !allDone && pending.length && pending.every(o => o.status === "READY");
+  const total = active.reduce((a, o) => a + o.total, 0);
+  const title = allDone ? "รับสินค้าแล้ว ขอบคุณครับ" : ready ? "พร้อมรับที่เคาน์เตอร์" : cur.status === "CANCELLED" ? "ออเดอร์ถูกยกเลิก" : STATUS_TH[cur.status];
+  $("#app").innerHTML = `
+    ${DEMO ? `<div class="demo">โหมดทดลอง — ร้านจำลองจะเลื่อนสถานะให้เองทุกไม่กี่วินาที</div>` : ""}
+    <div class="top"><div class="hdr"><div class="logo">${esc((S.shop.name || "ร").charAt(0))}</div><div class="shop"><b>${esc(S.shop.name || "")}</b><span>ติดตามออเดอร์</span></div>
+      <button class="pill" data-a="menu">เมนู</button></div></div>
+    <div class="status">
+      <div class="st-card ${ready ? "ready" : ""}">
+        <small>ออเดอร์ ${esc(last.queue)} · ${active.reduce((a, o) => a + (o.count || 0), 0)} รายการ</small>
+        <h2>${esc(title)}</h2>
+        <div class="steps">${STEPS.map(([s, t], i) => `<div class="stepi ${i < r || allDone || (ready && i <= r) ? "done" : i === r ? "cur" : ""}"><i>${i < r || allDone || (ready && i <= r) ? "✓" : i + 1}</i>${t}</div>`).join("")}</div>
+      </div>
+      <div class="bill">
+        ${os.map(o => `<div class="ord"><div class="ord-h"><b>${esc(o.queue)}${o === last && os.length > 1 ? `<span class="badge">ล่าสุด</span>` : ""}</b><span class="ord-s ${o.status}">${STATUS_TH[o.status] || o.status}</span></div>
+          <ul>${o.items.map(i => `<li>${i.qty}× ${esc(i.name)}${i.options?.length ? ` <span style="color:var(--mut)">· ${esc(i.options.map(x => x.n).join(", "))}</span>` : ""}</li>`).join("")}</ul>
+          ${o.pickup && o.pickup !== "asap" ? `<div class="ord-s">มารับ ${esc(o.pickup)} น.</div>` : ""}</div>`).join("")}
+        <div class="tot"><span>รวมทั้งบิล${os.length > 1 ? `<div style="font-size:13px;font-weight:400;color:var(--ink2)">${active.length} ออเดอร์</div>` : ""}</span><span>${baht(total)}</span></div>
+        <div class="ord-s" style="padding-bottom:12px">ชำระเงินที่เคาน์เตอร์</div>
+      </div>
+    </div>
+    <div class="bar"><div class="in">${allDone || !active.length
+      ? `<button class="btn" data-a="newbill">สั่งใหม่</button>`
+      : `<button class="btn ghost" data-a="more">สั่งเพิ่ม (บิลเดียวกัน)</button>`}</div></div>`;
+}
+
+/* ============ ทั่วไป ============ */
+function render() {
+  if (!S.menu) return;
+  if (S.view === "status" && S.bill) renderStatus(); else { S.view = "menu"; renderMenu(); }
+}
+function openSheet() { $("#scrim").classList.add("on"); $("#sheet").classList.add("on"); }
+function closeSheet() { $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
+$("#scrim").onclick = closeSheet;
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-a]"); if (!t) return;
+  const a = t.dataset.a, v = t.dataset.v;
+  switch (a) {
+    case "cat": S.cat = v; S.q = ""; renderMenu(); window.scrollTo({top: 0}); break;
+    case "pick": openPick(productById(+v)); break;
+    case "close": closeSheet(); render(); break;
+    case "opt": toggleOpt(+t.dataset.g, +v); break;
+    case "qty": pick.qty = Math.max(1, Math.min(20, pick.qty + +v)); renderPick(); break;
+    case "addcart": addToCart(); break;
+    case "cart": sendErr = ""; openCart(); break;
+    case "lq": { const l = S.cart[+v]; l.qty += +t.dataset.d; if (l.qty <= 0) S.cart.splice(+v, 1); saveCart(); renderCart(); break; }
+    case "editline": { const l = S.cart[+v], p = productById(l.pid); if (p) openPick(p, +v); break; }
+    case "slot": pickup = v; renderCart(); break;
+    case "send": send(); break;
+    case "status": S.view = "status"; render(); window.scrollTo({top: 0}); break;
+    case "menu": case "more": S.view = "menu"; render(); window.scrollTo({top: 0}); break;
+    case "newbill": S.bill = null; S.orders = []; store.del("bill"); unwatch && unwatch(); S.view = "menu"; render(); break;
+  }
+});
+
+/* ============ เริ่ม ============ */
+(async () => {
+  try {
+    api = DEMO ? demoApi() : await firebaseApi();
+  } catch (e) {
+    console.error(e);
+    $("#app").innerHTML = `<div class="empty">เชื่อมต่อร้านไม่ได้<br><small>${esc(e.code || e.message || "")}</small><br><br><button class="btn" style="max-width:220px;margin:auto" onclick="location.reload()">ลองใหม่</button></div>`;
+    return;
+  }
+  api.onShop((shop, err) => {
+    if (!shop) { $("#app").innerHTML = `<div class="empty">${err ? "โหลดเมนูไม่ได้ ลองรีเฟรช" : "ร้านยังไม่ได้เปิดเมนูออนไลน์"}</div>`; return; }
+    S.shop = shop;
+    try { S.menu = JSON.parse(shop.menu || "{}"); } catch { S.menu = null; }
+    if (!S.menu || !S.menu.products) { $("#app").innerHTML = `<div class="empty">ร้านยังไม่ได้เปิดเมนูออนไลน์</div>`; return; }
+    S.menu.categories = S.menu.categories || [];
+    S.menu.groups = S.menu.groups || [];
+    // ล้างของในตะกร้าที่ไม่มีในเมนูแล้ว
+    const before = S.cart.length;
+    S.cart = S.cart.filter(l => productById(l.pid)); if (S.cart.length !== before) saveCart();
+    document.title = "สั่งเมนู · " + (shop.name || "");
+    if (S.bill && !unwatch) { watch(); S.view = "status"; }
+    if (!$("#sheet").classList.contains("on")) render();
+  });
+})();
+</script>
+</body>
+</html>
