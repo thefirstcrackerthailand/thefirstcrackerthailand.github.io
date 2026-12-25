@@ -462,6 +462,10 @@ function selectBar(el) { const i = +el.dataset.i; if (st.sel === i) return; st.s
 function render() {
   renderFilters();
   const v = $('view');
+  // แท็บแก้เมนู / บันทึกยอด (manage.js)
+  const ext = window.MJ && window.MJ.views && window.MJ.views[st.tab];
+  document.querySelector('#s-app .filters').hidden = !!ext;
+  if (ext) { ext(v); v.insertAdjacentHTML('beforeend', demoBar()); return; }
   if (!st.orders.length) {
     v.innerHTML = '<div class="empty">ยังไม่มียอดขายในไฟล์นี้<br><small>ยอดจะขึ้นเมื่อเครื่อง POS ส่งข้อมูลขึ้น Google Sheets ของร้าน</small></div>' + demoBar();
     return;
@@ -739,6 +743,9 @@ const tip = $('tip');
 document.addEventListener('pointerover', e => { const t = e.target.closest('[data-tip]'); if (!t) { tip.hidden = true; return; } tip.textContent = t.dataset.tip; tip.hidden = false; });
 document.addEventListener('pointermove', e => { if (tip.hidden) return; const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(window.innerWidth - w - 8, Math.max(8, e.clientX - w / 2)) + 'px'; tip.style.top = Math.max(8, e.clientY - h - 12) + 'px'; });
 document.addEventListener('pointerout', e => { if (e.target.closest('[data-tip]') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-tip]'))) tip.hidden = true; });
+
+// ให้ manage.js ใช้ฟังก์ชันร่วม
+window.MJ = { st, api, requestToken, esc, B2, toast, $, render: () => render(), loadData };
 
 function afterSignIn() { if (st.sheetId) loadData(false); else showPicker(); }
 

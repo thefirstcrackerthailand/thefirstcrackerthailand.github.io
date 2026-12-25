@@ -201,3 +201,43 @@ tr.void td.st{text-decoration:none}
 .dlg h2{margin:0 0 6px;font-size:18px}
 .file:disabled{opacity:.5;cursor:not-allowed}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:calc(100% - 32px)}
+
+/* ---------- แก้เมนู / บันทึกยอด (manage.js) ---------- */
+#view .card + .card{margin-top:12px}
+.card h3{margin:0 0 10px;font-size:16px}
+.mlist{display:flex;flex-direction:column}
+.mrow{display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:11px 2px;width:100%}
+.mrow:first-child{border-top:0}
+.mrow:hover{background:var(--surface2)}
+.mrow span:first-child{display:flex;flex-direction:column;min-width:0}
+.mrow small{color:var(--muted);font-size:12px}
+.mrow .r{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tagm{font-style:normal;font-size:12px;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--muted)}
+.mform{display:flex;flex-direction:column;gap:12px;min-width:min(420px,86vw)}
+.mform h3{margin:0}
+.mform label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.mform label.chk{flex-direction:row;align-items:center;gap:8px}
+.mform fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:6px}
+.mform legend{font-size:14px;padding:0 4px}
+.mform .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sale{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;align-items:start}
+.sale .card + .card{margin-top:0}
+@media (max-width:820px){.sale{grid-template-columns:1fr}}
+.seg.wrap{flex-wrap:wrap}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;min-height:64px}
+.pbtn:hover{border-color:var(--accent)}
+.pbtn span{color:var(--muted);font-size:13px}
+.clist{display:flex;flex-direction:column}
+.cline{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}
+.cline span:first-child{display:flex;flex-direction:column;min-width:0}
+.cline small{color:var(--muted);font-size:12px}
+.cline .r{min-width:70px;text-align:right;font-variant-numeric:tabular-nums}
+.qty{display:inline-flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface)}
+.sform{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.sform .field{width:100%;min-width:0}
+.sale>.card{min-width:0}
+.sform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.stot{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;margin:6px 0 12px}
+.stot b{font-size:24px}
