@@ -63,7 +63,7 @@ function shifts() {
 
 /* ---------- หน้าจอ ---------- */
 function subTabs() {
-  return '<div class="seg" style="margin-bottom:12px">' + [['report', 'รายงานเวลาทำงาน'], ['staff', 'รายชื่อพนักงาน'], ['wifi', 'Wi-Fi สาขา']].map(([k, l]) =>
+  return '<div class="seg" style="margin-bottom:12px">' + [['report', 'รายงานเวลาทำงาน'], ['staff', 'รายชื่อพนักงาน'], ['wifi', 'สาขา']].map(([k, l]) =>
     '<button type="button" data-st="sub" data-v="' + k + '" aria-pressed="' + (S.sub === k) + '">' + l + '</button>').join('') + '</div>';
 }
 function view(v) {
@@ -110,16 +110,12 @@ function vStaff() {
 }
 
 function vWifi() {
-  const list = S.branches || [];
-  let h = '<div class="card"><h3>หลักการตรวจ Wi-Fi</h3><p class="muted" style="margin:0">เว็บตรวจชื่อ Wi-Fi ในมือถือไม่ได้ ระบบจึงเทียบ <b>IP อินเทอร์เน็ต</b> ของมือถือกับ IP ของ Wi-Fi สาขา — ' +
-    'เครื่อง POS ที่ต่อ Wi-Fi ร้านจะแจ้ง IP ให้เองทุก 10 นาที (IP เปลี่ยนก็ตามทัน) · ถ้ายังไม่มี ให้มาที่ร้าน ต่อ Wi-Fi ร้าน แล้วกด "เพิ่ม IP ของเน็ตที่ใช้อยู่ตอนนี้"</p></div>';
-  h += '<div class="dsub" style="margin-top:12px"><span>' + list.length + ' สาขา</span><button type="button" class="btn sm" data-st="br-add">＋ เพิ่มสาขา</button></div>';
-  if (!list.length) return h + '<div class="empty">ยังไม่มีสาขา — เปิดแอป POS ที่ร้าน (เวอร์ชัน 1.20 ขึ้นไป) แล้วรอสักครู่ หรือกด "เพิ่มสาขา"</div>';
-  return h + list.map(b => '<div class="card"><h3>' + esc(b.name) + '</h3>' +
-    '<p class="muted" style="margin:0 0 6px">เครื่อง POS แจ้งล่าสุด: ' + (b.lastPing ? esc(new Date(b.lastPing).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })) : 'ยังไม่เคย') + '</p>' +
-    (b.ips.length ? '<p style="margin:0 0 6px">IP จากเครื่อง POS: ' + b.ips.map(x => '<code>' + esc(x.ip) + '</code>').join(' ') + '</p>' : '') +
-    '<p style="margin:0 0 10px">IP ที่ตั้งเอง: ' + (b.fixedIps.length ? b.fixedIps.map(ip => '<code>' + esc(ip) + '</code> <button type="button" class="tlink" data-st="ip-del" data-br="' + esc(b.name) + '" data-ip="' + esc(ip) + '">ลบ</button>').join(' ') : '<span class="muted">—</span>') + '</p>' +
-    '<button type="button" class="btn sm" data-st="ip-here" data-br="' + esc(b.name) + '">เพิ่ม IP ของเน็ตที่ใช้อยู่ตอนนี้</button></div>').join('');
+  const list = (S.branches || []).slice().sort((a, b) => a.name.localeCompare(b.name, 'th'));
+  let h = '<div class="dsub"><span>' + list.length + ' สาขา · พนักงานที่ตั้งเป็น "ทุกสาขา" จะเลือกสาขาเองตอนลงเวลา</span><button type="button" class="btn sm" data-st="br-add">＋ เพิ่มสาขา</button></div>';
+  if (!list.length) return h + '<div class="empty">ยังไม่มีสาขา — กด "เพิ่มสาขา" หรือเปิดแอป POS (เวอร์ชัน 1.20 ขึ้นไป) ที่ร้าน แอปจะเพิ่มชื่อสาขาให้เอง</div>';
+  return h + '<div class="card"><div class="mlist">' + list.map(b =>
+    '<div class="mrow"><span><b>' + esc(b.name) + '</b><small>' + (b.lastPing ? 'เครื่อง POS ออนไลน์ล่าสุด ' + esc(new Date(b.lastPing).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' })) : 'เพิ่มเอง') + '</small></span>' +
+    '<span class="r"><button type="button" class="tlink" data-st="br-del" data-id="' + esc(b.id) + '" data-br="' + esc(b.name) + '">ลบ</button></span></div>').join('') + '</div></div>';
 }
 
 /* ---------- dialogs ---------- */
@@ -150,8 +146,8 @@ async function photoDialog(id, cap) {
   try { const r = await call('photo', { id }); $('ph').innerHTML = r.data ? '<img src="' + r.data + '" alt="" style="width:100%;border-radius:12px">' : 'ไม่พบรูป'; }
   catch (e) { $('ph').textContent = e.message; }
 }
-async function branchSave(name, fixedIps) {
-  await call('branchSave', { name, fixedIps }); S.branches = null; await load(true);
+async function branchSave(name) {
+  await call('branchSave', { name }); S.branches = null; await load(true);
 }
 function csv() {
   const rows = [['วันที่', 'พนักงาน', 'สาขา', 'เข้า', 'ออก', 'ชั่วโมง']].concat(shifts().map(s =>
@@ -164,7 +160,7 @@ function csv() {
 const D = { staff: [{ id: 's1', name: 'มายด์', role: 'บาริสต้า', branch: 'ทุกสาขา', active: true }, { id: 's2', name: 'ต้น', role: 'บาริสต้า', branch: 'สาขาหลัก', active: true }, { id: 's3', name: 'ฝน', role: 'แคชเชียร์', branch: 'สาขาหลัก', active: true }] };
 function demo(action, b) {
   if (action === 'staff') return Promise.resolve({ staff: D.staff });
-  if (action === 'branches') return Promise.resolve({ branches: [{ id: 'main', name: 'สาขาหลัก', ips: [{ ip: '203.0.113.10', at: Date.now() - 4e5 }], fixedIps: [], lastPing: Date.now() - 4e5 }] });
+  if (action === 'branches') return Promise.resolve({ branches: [{ id: 'main', name: 'สาขาหลัก', lastPing: Date.now() - 4e5 }] });
   if (action === 'report') {
     const logs = []; let n = 0;
     for (let i = 6; i >= 0; i--) {
@@ -193,13 +189,8 @@ document.addEventListener('click', async e => {
     else if (a === 'photo') photoDialog(t.dataset.id, t.dataset.cap);
     else if (a === 'staff-add') staffDialog(null);
     else if (a === 'staff-edit') staffDialog(S.staff.find(s => s.id === t.dataset.id));
-    else if (a === 'br-add') { const name = prompt('ชื่อสาขา (ต้องตรงกับชื่อสาขาในแอป POS)', 'สาขาหลัก'); if (name) await branchSave(name.trim(), []); }
-    else if (a === 'ip-here') {
-      const b = S.branches.find(x => x.name === t.dataset.br), ip = (await call('myIp')).ip;
-      if (b.fixedIps.includes(ip)) return toast('IP นี้อยู่ในรายการแล้ว');
-      await branchSave(b.name, b.fixedIps.concat(ip)); toast('เพิ่ม ' + ip + ' ให้ ' + b.name + ' แล้ว');
-    }
-    else if (a === 'ip-del') { const b = S.branches.find(x => x.name === t.dataset.br); await branchSave(b.name, b.fixedIps.filter(x => x !== t.dataset.ip)); }
+    else if (a === 'br-add') { const name = prompt('ชื่อสาขา (ควรตรงกับชื่อสาขาในแอป POS)', ''); if (name && name.trim()) await branchSave(name.trim()); }
+    else if (a === 'br-del') { if (confirm('ลบสาขา "' + t.dataset.br + '"? ประวัติลงเวลาเดิมยังอยู่')) { await call('branchDelete', { id: t.dataset.id }); S.branches = null; await load(true); } }
   } catch (x) { toast(x.message); }
 });
 document.addEventListener('change', e => {

@@ -21,11 +21,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .clock{text-align:center;padding:6px 0 2px}
 .clock .t{font-size:56px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}
 .clock .d{color:var(--ink2);margin-top:6px}
-.net{display:flex;gap:12px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--chip)}
-.net i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;flex:none;background:#fff}
-.net.ok{background:var(--ok-soft);color:var(--ok)}.net.bad{background:var(--bad-soft);color:var(--bad)}
-.net b{display:block}.net small{color:var(--ink2);display:block;font-size:13px}
-.net .re{margin-left:auto;font-size:13px;text-decoration:underline;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
 .card h2{margin:0 0 4px;font-size:20px;text-align:center}
 .card p.sub{margin:0 0 12px;text-align:center;color:var(--ink2);font-size:14px}
@@ -58,6 +53,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .done .tm{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
 .demo{background:#fff7ed;color:#9a3412;font-size:13px;text-align:center;padding:7px 12px;border-radius:12px}
 .hint{font-size:13px;color:var(--ink2);text-align:center}
+.brs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.opt{border:1.5px solid var(--line);border-radius:999px;padding:8px 16px;background:var(--card);font-size:15px}
+.opt.on{border-color:var(--ink);background:var(--chip);font-weight:600}
 .link{color:var(--ink2);text-decoration:underline;font-size:14px;margin:10px auto 0;display:block}
 </style>
 </head>
@@ -76,7 +74,7 @@ const hm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.
 const TH_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
 const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 
-const S = { step: 'pin', pin: '', net: null, netErr: '', who: null, type: 'IN', photo: '', err: '', busy: false, result: null };
+const S = { step: 'pin', pin: '', who: null, branch: '', type: 'IN', photo: '', err: '', busy: false, result: null };
 let stream = null, resetT = null;
 
 /* ---------- API ---------- */
@@ -90,19 +88,11 @@ async function call(action, body) {
 const demoState = { last: null };
 async function demo(action, b) {
   await new Promise(r => setTimeout(r, 400));
-  if (action === 'where') return { ip: '203.0.113.10', branch: 'สาขาหลัก (ทดลอง)' };
   if (b.pin !== '123456') throw new Error('PIN ไม่ถูกต้อง (โหมดทดลองใช้ 123456)');
-  if (action === 'lookup') return { name: 'พนักงานตัวอย่าง', branch: 'สาขาหลัก (ทดลอง)', next: demoState.last === 'IN' ? 'OUT' : 'IN', since: demoState.since || 0 };
-  if (action === 'punch') { demoState.last = b.type; demoState.since = Date.now(); return { ok: true, name: 'พนักงานตัวอย่าง', type: b.type, at: Date.now(), branch: 'สาขาหลัก (ทดลอง)' }; }
+  if (action === 'lookup') return { name: 'พนักงานตัวอย่าง', branch: '', branches: ['สาขาหลัก', 'สาขา 2'], next: demoState.last === 'IN' ? 'OUT' : 'IN', since: demoState.since || 0 };
+  if (action === 'punch') { demoState.last = b.type; demoState.since = Date.now(); return { ok: true, name: 'พนักงานตัวอย่าง', type: b.type, at: Date.now(), branch: b.branch }; }
 }
 
-/* ---------- เช็ก Wi-Fi ร้าน ---------- */
-async function checkNet() {
-  S.net = null; S.netErr = ''; render();
-  try { S.net = await call('where', {}); }
-  catch (e) { S.net = { branch: null }; S.netErr = navigator.onLine ? e.message : 'ไม่มีอินเทอร์เน็ต'; }
-  render();
-}
 
 /* ---------- กล้อง ---------- */
 async function openCam() {
@@ -127,7 +117,7 @@ function snap() {
   if (vr > tr) { sw = sh * tr; sx = (v.videoWidth - sw) / 2; } else { sh = sw / tr; sy = (v.videoHeight - sh) / 2; }
   g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(v, sx, sy, sw, sh, 0, 0, W, H); g.restore();
   // ประทับเวลา + สาขาลงในรูป
-  const now = new Date(), txt = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + (now.getFullYear() + 543) + ' ' + hm(now) + ' · ' + (S.net && S.net.branch || '');
+  const now = new Date(), txt = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + (now.getFullYear() + 543) + ' ' + hm(now) + ' · ' + (S.branch || '');
   g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, H - 40, W, 40);
   g.fillStyle = '#fff'; g.font = '600 18px sans-serif'; g.fillText(txt, 12, H - 14);
   S.photo = c.toDataURL('image/jpeg', 0.72);
@@ -141,36 +131,33 @@ async function submitPin() {
   try {
     S.who = await call('lookup', { pin: S.pin });
     S.type = S.who.next; S.step = 'who';
+    S.branch = S.who.branch || (S.who.branches.length === 1 ? S.who.branches[0] : '');
   } catch (e) { S.err = e.message; S.pin = ''; }
   S.busy = false; render();
 }
 async function punch() {
   if (!S.photo || S.busy) return;
+  if (!S.branch) { S.err = 'เลือกสาขาก่อน'; render(); return; }
   S.busy = true; S.err = ''; render();
   try {
-    S.result = await call('punch', { pin: S.pin, type: S.type, photo: S.photo });
+    S.result = await call('punch', { pin: S.pin, type: S.type, photo: S.photo, branch: S.branch });
     S.step = 'done'; S.pin = ''; S.photo = '';
     navigator.vibrate && navigator.vibrate(120);
     clearTimeout(resetT); resetT = setTimeout(reset, 10000);
   } catch (e) { S.err = e.message; }
   S.busy = false; render();
 }
-function reset() { clearTimeout(resetT); stopCam(); Object.assign(S, { step: 'pin', pin: '', who: null, photo: '', err: '', result: null }); render(); }
+function reset() { clearTimeout(resetT); stopCam(); Object.assign(S, { step: 'pin', pin: '', who: null, branch: '', photo: '', err: '', result: null }); render(); }
 
 /* ---------- หน้าจอ ---------- */
-function netHTML() {
-  if (!S.net) return '<div class="net"><i>…</i><span><b>กำลังตรวจสอบ Wi-Fi</b><small>รอสักครู่</small></span></div>';
-  if (S.net.branch) return '<div class="net ok"><i>✓</i><span><b>Wi-Fi ' + esc(S.net.branch) + '</b><small>ลงเวลาได้</small></span><button class="re" data-a="net">ตรวจใหม่</button></div>';
-  return '<div class="net bad"><i>!</i><span><b>ยังไม่ได้ต่อ Wi-Fi ของร้าน</b><small>' + esc(S.netErr || 'ปิดเน็ตมือถือ แล้วต่อ Wi-Fi ของร้านก่อน') + '</small></span><button class="re" data-a="net">ตรวจใหม่</button></div>';
-}
 function clockHTML() {
   const d = new Date();
   return '<div class="clock"><div class="t" id="clk">' + hm(d) + '</div><div class="d">วัน' + TH_DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + TH_M[d.getMonth()] + ' ' + (d.getFullYear() + 543) + '</div></div>';
 }
 function render() {
-  const ok = S.net && S.net.branch;
+  const ok = true;
   let h = (DEMO ? '<div class="demo">โหมดทดลอง — PIN ตัวอย่าง 123456 · ไม่บันทึกจริง</div>' : '') +
-    '<div class="hdr"><div><b>ลงเวลาเข้า-ออกงาน</b><small>' + esc(CFG.shopName || '') + '</small></div></div>' + clockHTML() + netHTML();
+    '<div class="hdr"><div><b>ลงเวลาเข้า-ออกงาน</b><small>' + esc(CFG.shopName || '') + '</small></div></div>' + clockHTML();
   if (S.step === 'pin') {
     h += '<div class="card"><h2>ใส่ PIN ของคุณ</h2><p class="sub">PIN 4–6 หลัก ที่เจ้าของร้านตั้งให้</p>' +
       '<div class="dots">' + Array.from({ length: 6 }, (_, i) => '<i class="' + (i < S.pin.length ? 'on' : '') + '"></i>').join('') + '</div>' +
@@ -182,6 +169,7 @@ function render() {
     const w = S.who;
     h += '<div class="card"><div class="who"><small>สวัสดี</small><div class="n">' + esc(w.name) + '</div><small>' +
       (w.next === 'OUT' && w.since ? 'เข้างานตั้งแต่ ' + hm(w.since) + ' น.' : 'ยังไม่ได้ลงเวลาเข้างาน') + '</small></div>' +
+      (w.branches.length > 1 && !w.branch ? '<div class="brs">' + w.branches.map(b => '<button class="opt' + (S.branch === b ? ' on' : '') + '" data-br="' + esc(b) + '">' + esc(b) + '</button>').join('') + '</div>' : '') +
       '<div style="height:12px"></div><div class="cam">' + (S.photo ? '<img src="' + S.photo + '" alt="">' : '<video id="vid" playsinline muted autoplay></video><div class="guide"></div>') + '</div>' +
       '<p class="hint" style="margin:10px 0">' + (S.photo ? 'เช็กว่าเห็นหน้าชัด แล้วกดยืนยัน' : 'ให้เห็นหน้าชัด ๆ ในกรอบ แล้วกดถ่ายรูป') + '</p>' +
       (S.photo
@@ -209,17 +197,17 @@ document.addEventListener('click', e => {
     if (S.pin.length === 6) submitPin();
     return;
   }
+  const br = e.target.closest('[data-br]');
+  if (br) { S.branch = br.dataset.br; S.err = ''; render(); return; }
   const a = e.target.closest('[data-a]'); if (!a || a.disabled) return;
   ({
-    net: checkNet, pin: submitPin, snap, punch, reset,
+    pin: submitPin, snap, punch, reset,
     retake: () => { S.photo = ''; render(); },
     swap: () => { S.type = S.type === 'IN' ? 'OUT' : 'IN'; render(); },
   })[a.dataset.a]();
 });
 setInterval(() => { const c = $('#clk'); if (c) c.textContent = hm(Date.now()); }, 5000);
-window.addEventListener('online', checkNet);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S.step === 'pin') checkNet(); });
-render(); checkNet();
+render();
 })();
 </script>
 </body>
