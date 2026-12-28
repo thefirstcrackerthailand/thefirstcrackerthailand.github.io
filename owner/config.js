@@ -8,5 +8,7 @@
 window.OWNER_CONFIG = {
   clientId: '468257323147-rgk1rfls3tbfp0ie8clceus1rcfvfd2v.apps.googleusercontent.com',
   apiKey: '',
-  appId: ''
+  appId: '',
+  // ระบบลงเวลาพนักงาน (Cloud Function "att") — เว้นว่างเพื่อซ่อนแท็บพนักงาน
+  attApi: 'https://asia-southeast1-mythpos-23e51.cloudfunctions.net/att'
 };

@@ -241,3 +241,8 @@ tr.void td.st{text-decoration:none}
 .sform label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .stot{display:flex;justify-content:space-between;align-items:baseline;font-size:18px;margin:6px 0 12px}
 .stot b{font-size:24px}
+/* แท็บพนักงาน (staff.js) */
+.neg{color:var(--bad)}
+.tlink{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;font:inherit}
+code{font-family:var(--mono);font-size:13px;background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.dsub label{display:inline-flex;align-items:center;gap:6px}

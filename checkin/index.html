@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#faf8f5">
+<title>ลงเวลาเข้า-ออกงาน</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#faf8f5;--card:#fff;--ink:#1c1917;--ink2:#57534e;--mut:#a8a29e;--line:#ece8e3;--chip:#f3f0ec;
+  --ok:#2f7d4f;--ok-soft:#e6f3ea;--bad:#b91c1c;--bad-soft:#fdeceb;--accent:#8a5a35;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"IBM Plex Sans Thai","Noto Sans Thai",system-ui,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.wrap{max-width:440px;margin:0 auto;min-height:100dvh;padding:18px 18px calc(20px + var(--safe));display:flex;flex-direction:column;gap:14px}
+.hdr{display:flex;justify-content:space-between;align-items:center}
+.hdr b{font-size:17px}.hdr small{display:block;color:var(--ink2);font-size:13px}
+.clock{text-align:center;padding:6px 0 2px}
+.clock .t{font-size:56px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1}
+.clock .d{color:var(--ink2);margin-top:6px}
+.net{display:flex;gap:12px;align-items:center;border-radius:16px;padding:12px 14px;background:var(--chip)}
+.net i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;flex:none;background:#fff}
+.net.ok{background:var(--ok-soft);color:var(--ok)}.net.bad{background:var(--bad-soft);color:var(--bad)}
+.net b{display:block}.net small{color:var(--ink2);display:block;font-size:13px}
+.net .re{margin-left:auto;font-size:13px;text-decoration:underline;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.card h2{margin:0 0 4px;font-size:20px;text-align:center}
+.card p.sub{margin:0 0 12px;text-align:center;color:var(--ink2);font-size:14px}
+.dots{display:flex;justify-content:center;gap:12px;margin:10px 0 16px}
+.dots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);display:block}
+.dots i.on{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{height:62px;border-radius:16px;background:var(--chip);font-size:24px;font-weight:600}
+.pad button:active{background:#e7e2db}
+.pad .fn{font-size:16px;font-weight:500}
+.pad .go{background:var(--ink);color:#fff}
+.pad .go:disabled{background:var(--mut)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border-radius:16px;background:var(--ink);color:#fff;font-weight:600;font-size:18px}
+.btn.in{background:var(--ok)}.btn.out{background:var(--accent)}
+.btn.ghost{background:var(--chip);color:var(--ink);font-size:16px;min-height:48px}
+.btn:disabled{opacity:.5}
+.who{text-align:center}
+.who .n{font-size:24px;font-weight:700}
+.who small{color:var(--ink2)}
+.cam{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:3/4}
+.cam video,.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam video{transform:scaleX(-1)}
+.cam .guide{position:absolute;inset:14% 18% 22%;border:3px dashed rgba(255,255,255,.7);border-radius:50%}
+.row{display:flex;gap:10px}
+.err{color:var(--bad);text-align:center;font-size:14px;min-height:20px;margin:8px 0 0}
+.done{text-align:center}
+.done .big{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;margin:4px auto 12px;font-size:42px;color:#fff;background:var(--ok)}
+.done.out .big{background:var(--accent)}
+.done h2{margin:0}
+.done .tm{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;margin:6px 0}
+.demo{background:#fff7ed;color:#9a3412;font-size:13px;text-align:center;padding:7px 12px;border-radius:12px}
+.hint{font-size:13px;color:var(--ink2);text-align:center}
+.link{color:var(--ink2);text-decoration:underline;font-size:14px;margin:10px auto 0;display:block}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="config.js"></script>
+<script>
+(function () {
+'use strict';
+const CFG = window.CHECKIN_CONFIG || {};
+const DEMO = !CFG.apiUrl || new URLSearchParams(location.search).has('demo');
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pad = n => String(n).padStart(2, '0');
+const hm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const TH_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+
+const S = { step: 'pin', pin: '', net: null, netErr: '', who: null, type: 'IN', photo: '', err: '', busy: false, result: null };
+let stream = null, resetT = null;
+
+/* ---------- API ---------- */
+async function call(action, body) {
+  if (DEMO) return demo(action, body);
+  const r = await fetch(CFG.apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...body }) });
+  const j = await r.json().catch(() => ({ error: 'เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง' }));
+  if (!r.ok) throw new Error(j.error || ('ผิดพลาด ' + r.status));
+  return j;
+}
+const demoState = { last: null };
+async function demo(action, b) {
+  await new Promise(r => setTimeout(r, 400));
+  if (action === 'where') return { ip: '203.0.113.10', branch: 'สาขาหลัก (ทดลอง)' };
+  if (b.pin !== '123456') throw new Error('PIN ไม่ถูกต้อง (โหมดทดลองใช้ 123456)');
+  if (action === 'lookup') return { name: 'พนักงานตัวอย่าง', branch: 'สาขาหลัก (ทดลอง)', next: demoState.last === 'IN' ? 'OUT' : 'IN', since: demoState.since || 0 };
+  if (action === 'punch') { demoState.last = b.type; demoState.since = Date.now(); return { ok: true, name: 'พนักงานตัวอย่าง', type: b.type, at: Date.now(), branch: 'สาขาหลัก (ทดลอง)' }; }
+}
+
+/* ---------- เช็ก Wi-Fi ร้าน ---------- */
+async function checkNet() {
+  S.net = null; S.netErr = ''; render();
+  try { S.net = await call('where', {}); }
+  catch (e) { S.net = { branch: null }; S.netErr = navigator.onLine ? e.message : 'ไม่มีอินเทอร์เน็ต'; }
+  render();
+}
+
+/* ---------- กล้อง ---------- */
+async function openCam() {
+  S.err = '';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 720 }, height: { ideal: 960 } }, audio: false });
+    const v = $('#vid'); if (v) { v.srcObject = stream; await v.play().catch(() => {}); }
+  } catch (e) {
+    S.err = 'เปิดกล้องไม่ได้ — อนุญาตให้ใช้กล้อง หรือเปิดลิงก์นี้ใน Safari / Chrome (ไม่ใช่ในแอป LINE)';
+    render();
+  }
+}
+function stopCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+function snap() {
+  const v = $('#vid'); if (!v || !v.videoWidth) return;
+  const W = 480, H = Math.round(W * 4 / 3);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  // crop กลางภาพเป็น 3:4 แล้วกลับซ้าย-ขวาให้เหมือนที่เห็นบนจอ
+  const vr = v.videoWidth / v.videoHeight, tr = W / H;
+  let sw = v.videoWidth, sh = v.videoHeight, sx = 0, sy = 0;
+  if (vr > tr) { sw = sh * tr; sx = (v.videoWidth - sw) / 2; } else { sh = sw / tr; sy = (v.videoHeight - sh) / 2; }
+  g.save(); g.translate(W, 0); g.scale(-1, 1); g.drawImage(v, sx, sy, sw, sh, 0, 0, W, H); g.restore();
+  // ประทับเวลา + สาขาลงในรูป
+  const now = new Date(), txt = pad(now.getDate()) + '/' + pad(now.getMonth() + 1) + '/' + (now.getFullYear() + 543) + ' ' + hm(now) + ' · ' + (S.net && S.net.branch || '');
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, H - 40, W, 40);
+  g.fillStyle = '#fff'; g.font = '600 18px sans-serif'; g.fillText(txt, 12, H - 14);
+  S.photo = c.toDataURL('image/jpeg', 0.72);
+  stopCam(); render();
+}
+
+/* ---------- ขั้นตอน ---------- */
+async function submitPin() {
+  if (S.pin.length < 4 || S.busy) return;
+  S.busy = true; S.err = ''; render();
+  try {
+    S.who = await call('lookup', { pin: S.pin });
+    S.type = S.who.next; S.step = 'who';
+  } catch (e) { S.err = e.message; S.pin = ''; }
+  S.busy = false; render();
+}
+async function punch() {
+  if (!S.photo || S.busy) return;
+  S.busy = true; S.err = ''; render();
+  try {
+    S.result = await call('punch', { pin: S.pin, type: S.type, photo: S.photo });
+    S.step = 'done'; S.pin = ''; S.photo = '';
+    navigator.vibrate && navigator.vibrate(120);
+    clearTimeout(resetT); resetT = setTimeout(reset, 10000);
+  } catch (e) { S.err = e.message; }
+  S.busy = false; render();
+}
+function reset() { clearTimeout(resetT); stopCam(); Object.assign(S, { step: 'pin', pin: '', who: null, photo: '', err: '', result: null }); render(); }
+
+/* ---------- หน้าจอ ---------- */
+function netHTML() {
+  if (!S.net) return '<div class="net"><i>…</i><span><b>กำลังตรวจสอบ Wi-Fi</b><small>รอสักครู่</small></span></div>';
+  if (S.net.branch) return '<div class="net ok"><i>✓</i><span><b>Wi-Fi ' + esc(S.net.branch) + '</b><small>ลงเวลาได้</small></span><button class="re" data-a="net">ตรวจใหม่</button></div>';
+  return '<div class="net bad"><i>!</i><span><b>ยังไม่ได้ต่อ Wi-Fi ของร้าน</b><small>' + esc(S.netErr || 'ปิดเน็ตมือถือ แล้วต่อ Wi-Fi ของร้านก่อน') + '</small></span><button class="re" data-a="net">ตรวจใหม่</button></div>';
+}
+function clockHTML() {
+  const d = new Date();
+  return '<div class="clock"><div class="t" id="clk">' + hm(d) + '</div><div class="d">วัน' + TH_DAYS[d.getDay()] + 'ที่ ' + d.getDate() + ' ' + TH_M[d.getMonth()] + ' ' + (d.getFullYear() + 543) + '</div></div>';
+}
+function render() {
+  const ok = S.net && S.net.branch;
+  let h = (DEMO ? '<div class="demo">โหมดทดลอง — PIN ตัวอย่าง 123456 · ไม่บันทึกจริง</div>' : '') +
+    '<div class="hdr"><div><b>ลงเวลาเข้า-ออกงาน</b><small>' + esc(CFG.shopName || '') + '</small></div></div>' + clockHTML() + netHTML();
+  if (S.step === 'pin') {
+    h += '<div class="card"><h2>ใส่ PIN ของคุณ</h2><p class="sub">PIN 4–6 หลัก ที่เจ้าของร้านตั้งให้</p>' +
+      '<div class="dots">' + Array.from({ length: 6 }, (_, i) => '<i class="' + (i < S.pin.length ? 'on' : '') + '"></i>').join('') + '</div>' +
+      '<div class="pad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => '<button data-k="' + n + '"' + (ok ? '' : ' disabled') + '>' + n + '</button>').join('') +
+      '<button class="fn" data-k="del">ลบ</button><button data-k="0"' + (ok ? '' : ' disabled') + '>0</button>' +
+      '<button class="fn go" data-a="pin"' + (ok && S.pin.length >= 4 && !S.busy ? '' : ' disabled') + '>' + (S.busy ? '…' : 'ตกลง') + '</button></div>' +
+      '<p class="err">' + esc(S.err) + '</p></div>';
+  } else if (S.step === 'who') {
+    const w = S.who;
+    h += '<div class="card"><div class="who"><small>สวัสดี</small><div class="n">' + esc(w.name) + '</div><small>' +
+      (w.next === 'OUT' && w.since ? 'เข้างานตั้งแต่ ' + hm(w.since) + ' น.' : 'ยังไม่ได้ลงเวลาเข้างาน') + '</small></div>' +
+      '<div style="height:12px"></div><div class="cam">' + (S.photo ? '<img src="' + S.photo + '" alt="">' : '<video id="vid" playsinline muted autoplay></video><div class="guide"></div>') + '</div>' +
+      '<p class="hint" style="margin:10px 0">' + (S.photo ? 'เช็กว่าเห็นหน้าชัด แล้วกดยืนยัน' : 'ให้เห็นหน้าชัด ๆ ในกรอบ แล้วกดถ่ายรูป') + '</p>' +
+      (S.photo
+        ? '<div class="row"><button class="btn ghost" data-a="retake" style="flex:1">ถ่ายใหม่</button><button class="btn ' + (S.type === 'IN' ? 'in' : 'out') + '" data-a="punch" style="flex:2"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? 'กำลังบันทึก…' : (S.type === 'IN' ? 'ยืนยันเข้างาน' : 'ยืนยันออกงาน')) + '</button></div>'
+        : '<button class="btn" data-a="snap">📷 ถ่ายรูป</button>') +
+      '<p class="err">' + esc(S.err) + '</p>' +
+      '<button class="link" data-a="swap">' + (S.type === 'IN' ? 'จะลงเวลาออกงานแทน' : 'จะลงเวลาเข้างานแทน') + '</button>' +
+      '<button class="link" data-a="reset">ไม่ใช่ฉัน / ยกเลิก</button></div>';
+  } else if (S.step === 'done') {
+    const r = S.result;
+    h += '<div class="card done ' + (r.type === 'OUT' ? 'out' : '') + '"><div class="big">✓</div><h2>' + (r.type === 'IN' ? 'เข้างานแล้ว' : 'ออกงานแล้ว') + '</h2>' +
+      '<div class="tm">' + hm(r.at) + ' น.</div><p class="sub">' + esc(r.name) + ' · ' + esc(r.branch) + '</p>' +
+      '<button class="btn ghost" data-a="reset">เสร็จสิ้น</button></div>';
+  }
+  $('#app').innerHTML = h;
+  if (S.step === 'who' && !S.photo) { if (stream) { const v = $('#vid'); v.srcObject = stream; v.play().catch(() => {}); } else openCam(); }
+}
+
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-k]');
+  if (k && !k.disabled) {
+    if (k.dataset.k === 'del') S.pin = S.pin.slice(0, -1);
+    else if (S.pin.length < 6) S.pin += k.dataset.k;
+    S.err = ''; render();
+    if (S.pin.length === 6) submitPin();
+    return;
+  }
+  const a = e.target.closest('[data-a]'); if (!a || a.disabled) return;
+  ({
+    net: checkNet, pin: submitPin, snap, punch, reset,
+    retake: () => { S.photo = ''; render(); },
+    swap: () => { S.type = S.type === 'IN' ? 'OUT' : 'IN'; render(); },
+  })[a.dataset.a]();
+});
+setInterval(() => { const c = $('#clk'); if (c) c.textContent = hm(Date.now()); }, 5000);
+window.addEventListener('online', checkNet);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.step === 'pin') checkNet(); });
+render(); checkNet();
+})();
+</script>
+</body>
+</html>

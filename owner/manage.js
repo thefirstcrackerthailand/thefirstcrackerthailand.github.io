@@ -330,5 +330,5 @@ document.addEventListener('change', e => {
 });
 window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
-M.views = { menu: vMenu, sale: vSale };
+M.views = Object.assign(M.views || {}, { menu: vMenu, sale: vSale });
 })();
